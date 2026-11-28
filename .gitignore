@@ -1,0 +1,46 @@
+
+# Dependencies
+node_modules/
+**/node_modules/
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Logs
+*.log
+npm-debug.log*
+
+# Database files
+*.db
+*.sqlite
+*.sqlite3
+
+# Generated files
+**/generated/
+
+# Build and cache
+dist/
+build/
+.cache/
+coverage/
+
+# Operating system
+.DS_Store
+Thumbs.db
+
+# Editor
+.vscode/
+node_modules/
+.env
+.env.*
+!.env.example
+
+*.db
+*.sqlite
+*.sqlite3
+
+backend/data.json
+backend/*.xls
+backend/*.xlsx

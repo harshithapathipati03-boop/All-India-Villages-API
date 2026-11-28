@@ -1,0 +1,2073 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>India Location Selector</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: Arial, sans-serif;
+      background: linear-gradient(135deg, #4facfe, #00f2fe);
+      margin: 0;
+      padding: 20px;
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 800px;
+      margin: 30px auto;
+      background: white;
+      padding: 30px;
+      border-radius: 12px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+    }
+
+    h2 {
+      text-align: center;
+      color: #333;
+      margin-bottom: 25px;
+    }
+
+    h3 {
+      color: #333;
+    }
+
+    select,
+    input {
+      width: 100%;
+      padding: 11px;
+      margin: 8px 0;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      font-size: 14px;
+      background: white;
+    }
+
+    select:hover,
+    input:hover {
+      border-color: #4facfe;
+    }
+
+    select:focus,
+    input:focus {
+      outline: none;
+      border-color: #2196f3;
+      box-shadow: 0 0 4px rgba(33,150,243,0.3);
+    }
+
+    select:disabled {
+      background: #eee;
+      color: #888;
+      cursor: not-allowed;
+    }
+
+    button {
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    button:disabled {
+      cursor: not-allowed;
+      opacity: 0.5;
+    }
+
+    .dropdowns {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .section {
+      margin-top: 25px;
+    }
+
+    ul {
+      list-style: none;
+      padding: 0;
+      margin-top: 12px;
+    }
+
+    li {
+      padding: 10px;
+      margin: 6px 0;
+      background: #f1f1f1;
+      border-radius: 6px;
+    }
+
+    .result-item {
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .result-item:hover,
+    .result-item:focus {
+      background: #d9edff;
+      outline: 2px solid #4facfe;
+    }
+
+    .result-name {
+      font-weight: bold;
+      color: #333;
+    }
+
+    .result-code {
+      display: block;
+      margin-top: 5px;
+      font-size: 12px;
+      color: #666;
+    }
+
+    .status {
+      margin-top: 12px;
+      font-size: 14px;
+      color: #555;
+    }
+
+    .error {
+      color: #d32f2f;
+    }
+
+    .success {
+      color: #16803c;
+    }
+
+    .result-count {
+      color: #555;
+      font-size: 13px;
+      margin-top: 10px;
+    }
+
+    .details-card {
+      background: #eaf5ff;
+      border: 1px solid #b7dcff;
+      border-radius: 10px;
+      padding: 18px;
+      margin-top: 12px;
+    }
+
+    .details-card h3 {
+      color: #135b99;
+      margin-top: 0;
+    }
+
+    .detail-row {
+      padding: 10px 0;
+      border-bottom: 1px solid #d1e7fa;
+      font-size: 14px;
+      color: #333;
+    }
+
+    .detail-row:last-child {
+      border-bottom: none;
+    }
+
+    .detail-label {
+      font-weight: bold;
+      display: inline-block;
+      min-width: 140px;
+    }
+
+    .info-box {
+      margin-top: 20px;
+      padding: 18px;
+      background: #eaf5ff;
+      border: 1px solid #b7dcff;
+      border-radius: 10px;
+    }
+
+    .info-box h3 {
+      color: #135b99;
+      margin-top: 0;
+    }
+
+    /* PAGINATION TOOLBAR */
+
+    .pagination-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 12px;
+      flex-wrap: wrap;
+    }
+
+    .pagination-toolbar label {
+      font-size: 13px;
+      color: #555;
+    }
+
+    .pagination-toolbar select {
+      width: 100px;
+      margin: 0;
+    }
+
+    /* PAGINATION */
+
+    .pagination {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-top: 15px;
+    }
+
+    .pagination button {
+      padding: 9px 13px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      background: white;
+      color: #333;
+      font-size: 13px;
+      transition: 0.2s;
+    }
+
+    .pagination button:hover:not(:disabled) {
+      background: #e1f0ff;
+      border-color: #4facfe;
+    }
+
+    .pagination button.active {
+      background: #2196f3;
+      color: white;
+      border-color: #2196f3;
+      font-weight: bold;
+    }
+
+    .pagination button:disabled {
+      background: #eee;
+      color: #999;
+    }
+
+    .page-ellipsis {
+      color: #777;
+      padding: 0 3px;
+    }
+
+    .page-info {
+      text-align: center;
+      font-size: 13px;
+      color: #555;
+      margin-top: 12px;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    @media (max-width: 600px) {
+      .container {
+        padding: 20px;
+      }
+
+      .dropdowns {
+        grid-template-columns: 1fr;
+      }
+
+      .detail-label {
+        min-width: 110px;
+      }
+
+      .pagination {
+        gap: 5px;
+      }
+
+      .pagination button {
+        padding: 8px 10px;
+      }
+    }
+  </style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+  <h2>🌍 India Location Selector</h2>
+
+  <!-- ======================================
+       LOCATION DROPDOWNS
+  ======================================= -->
+
+  <div class="dropdowns">
+
+    <select id="state">
+      <option value="">Loading States...</option>
+    </select>
+
+    <select id="district" disabled>
+      <option value="">Select District</option>
+    </select>
+
+    <select id="subdistrict" disabled>
+      <option value="">Select Subdistrict</option>
+    </select>
+
+    <select id="village" disabled>
+      <option value="">Select Village</option>
+    </select>
+
+  </div>
+
+  <div
+    id="status"
+    class="status"
+    role="status"
+    aria-live="polite">
+  </div>
+
+
+  <!-- ======================================
+       VILLAGE DROPDOWN PAGINATION
+  ======================================= -->
+
+  <div id="villagePaginationToolbar" hidden>
+
+    <div class="pagination-toolbar">
+
+      <label for="villagesPerPage">
+        Villages per page:
+      </label>
+
+      <select id="villagesPerPage">
+
+        <option value="10">10</option>
+        <option value="20">20</option>
+        <option value="50" selected>50</option>
+        <option value="100">100</option>
+
+      </select>
+
+    </div>
+
+    <div
+      id="villageCount"
+      class="result-count"
+      aria-live="polite">
+    </div>
+
+  </div>
+
+  <div id="villagePagination" class="pagination" hidden>
+
+    <button id="villagePreviousPage" type="button">
+      ← Previous
+    </button>
+
+    <div
+      id="villagePageNumbers"
+      class="pagination">
+    </div>
+
+    <button id="villageNextPage" type="button">
+      Next →
+    </button>
+
+  </div>
+
+  <div id="villagePageInfo" class="page-info"></div>
+
+
+  <!-- ======================================
+       SELECTED LOCATION DETAILS
+  ======================================= -->
+
+  <div id="selectedLocation" class="info-box" hidden>
+
+    <h3>✅ Selected Location Details</h3>
+
+    <div class="detail-row">
+      <span class="detail-label">State:</span>
+      <span id="selectedState"></span>
+    </div>
+
+    <div class="detail-row">
+      <span class="detail-label">District:</span>
+      <span id="selectedDistrict"></span>
+    </div>
+
+    <div class="detail-row">
+      <span class="detail-label">Subdistrict:</span>
+      <span id="selectedSubdistrict"></span>
+    </div>
+
+    <div class="detail-row">
+      <span class="detail-label">Village:</span>
+      <span id="selectedVillage"></span>
+    </div>
+
+    <div class="detail-row" id="villageCodeRow" hidden>
+      <span class="detail-label">Village Code:</span>
+      <span id="selectedVillageCode"></span>
+    </div>
+
+  </div>
+
+
+  <!-- ======================================
+       VILLAGE SEARCH
+  ======================================= -->
+
+  <div class="section">
+
+    <h3>🔍 Search Village</h3>
+
+    <input
+      type="text"
+      id="search"
+      placeholder="Type village name..."
+      autocomplete="off"
+    >
+
+    <div
+      id="searchStatus"
+      class="status"
+      role="status"
+      aria-live="polite">
+    </div>
+
+    <div id="searchCount" class="result-count"></div>
+
+
+    <!-- SEARCH RESULTS PER PAGE -->
+
+    <div id="searchToolbar" class="pagination-toolbar" hidden>
+
+      <label for="resultsPerPage">
+        Search results per page:
+      </label>
+
+      <select id="resultsPerPage">
+
+        <option value="5">5</option>
+        <option value="10">10</option>
+        <option value="20" selected>20</option>
+        <option value="50">50</option>
+        <option value="100">100</option>
+
+      </select>
+
+    </div>
+
+
+    <!-- SEARCH RESULTS -->
+
+    <ul id="results"></ul>
+
+
+    <!-- SEARCH PAGINATION -->
+
+    <div id="searchPagination" class="pagination" hidden>
+
+      <button id="previousPage" type="button">
+        ← Previous
+      </button>
+
+      <div
+        id="pageNumbers"
+        class="pagination">
+      </div>
+
+      <button id="nextPage" type="button">
+        Next →
+      </button>
+
+    </div>
+
+    <div id="pageInfo" class="page-info"></div>
+
+  </div>
+
+
+  <!-- ======================================
+       COMPLETE SEARCHED VILLAGE DETAILS
+  ======================================= -->
+
+  <div id="searchDetails" class="section" hidden>
+
+    <h3>📍 Complete Village Information</h3>
+
+    <div id="searchDetailContent"></div>
+
+  </div>
+
+</div>
+
+
+<script>
+
+// ==========================================
+// CONFIGURATION
+// ==========================================
+
+const API = "http://localhost:3000";
+
+const HEADERS = {
+  "X-API-Key": "test_api_key_123"
+};
+
+
+// ==========================================
+// DOM ELEMENTS
+// ==========================================
+
+const stateSelect = document.getElementById("state");
+const districtSelect = document.getElementById("district");
+const subdistrictSelect = document.getElementById("subdistrict");
+const villageSelect = document.getElementById("village");
+
+const status = document.getElementById("status");
+
+const selectedLocation =
+  document.getElementById("selectedLocation");
+
+// Village pagination elements
+
+const villagePaginationToolbar =
+  document.getElementById("villagePaginationToolbar");
+
+const villagesPerPage =
+  document.getElementById("villagesPerPage");
+
+const villageCount =
+  document.getElementById("villageCount");
+
+const villagePagination =
+  document.getElementById("villagePagination");
+
+const villagePreviousPage =
+  document.getElementById("villagePreviousPage");
+
+const villageNextPage =
+  document.getElementById("villageNextPage");
+
+const villagePageNumbers =
+  document.getElementById("villagePageNumbers");
+
+const villagePageInfo =
+  document.getElementById("villagePageInfo");
+
+// Search elements
+
+const searchInput = document.getElementById("search");
+const searchResults = document.getElementById("results");
+
+const searchStatus = document.getElementById("searchStatus");
+const searchCount = document.getElementById("searchCount");
+
+const searchToolbar = document.getElementById("searchToolbar");
+const resultsPerPage = document.getElementById("resultsPerPage");
+
+const searchPagination =
+  document.getElementById("searchPagination");
+
+const previousPage = document.getElementById("previousPage");
+const nextPage = document.getElementById("nextPage");
+
+const pageNumbers = document.getElementById("pageNumbers");
+const pageInfo = document.getElementById("pageInfo");
+
+const searchDetails = document.getElementById("searchDetails");
+
+const searchDetailContent =
+  document.getElementById("searchDetailContent");
+
+
+// ==========================================
+// SEARCH PAGINATION STATE
+// ==========================================
+
+let searchTimer = null;
+
+let searchRequestNumber = 0;
+let detailRequestNumber = 0;
+
+let currentSearchQuery = "";
+let currentSearchPage = 1;
+let currentSearchLimit = 20;
+
+let totalPages = 0;
+let totalRecords = 0;
+
+
+// ==========================================
+// VILLAGE DROPDOWN PAGINATION STATE
+// ==========================================
+
+let currentSubdistrictId = null;
+
+let currentVillagePage = 1;
+let currentVillageLimit = 50;
+
+let villageTotalPages = 0;
+let villageTotalRecords = 0;
+
+let villageRequestNumber = 0;
+
+
+// ==========================================
+// API REQUEST FUNCTION
+// ==========================================
+
+async function apiGetResponse(endpoint) {
+
+  const response = await fetch(`${API}${endpoint}`, {
+
+    method: "GET",
+
+    headers: HEADERS
+
+  });
+
+  const result = await response.json();
+
+  if (!response.ok || result.success === false) {
+
+    throw new Error(
+      result.message || `HTTP Error ${response.status}`
+    );
+
+  }
+
+  return result;
+
+}
+
+
+async function apiGet(endpoint) {
+
+  const result = await apiGetResponse(endpoint);
+
+  if (
+    !Object.prototype.hasOwnProperty.call(result, "data")
+  ) {
+
+    throw new Error("Invalid API response");
+
+  }
+
+  return result.data;
+
+}
+
+
+// ==========================================
+// DROPDOWN HELPER FUNCTIONS
+// ==========================================
+
+function resetDropdown(select, placeholder) {
+
+  select.innerHTML = "";
+
+  const option = document.createElement("option");
+
+  option.value = "";
+  option.textContent = placeholder;
+
+  select.appendChild(option);
+
+  select.disabled = true;
+
+}
+
+
+function populateDropdown(select, records, placeholder) {
+
+  resetDropdown(select, placeholder);
+
+  records.forEach(record => {
+
+    const option = document.createElement("option");
+
+    option.value = record.id;
+    option.textContent = record.name;
+
+    if (
+      record.code !== undefined &&
+      record.code !== null
+    ) {
+
+      option.dataset.code = record.code;
+
+    }
+
+    select.appendChild(option);
+
+  });
+
+  select.disabled = records.length === 0;
+
+}
+
+
+function showStatus(message, type = "") {
+
+  status.textContent = message;
+
+  status.className = "status " + type;
+
+}
+
+
+// ==========================================
+// RESET VILLAGE PAGINATION
+// ==========================================
+
+function resetVillagePagination() {
+
+  // Invalidate previous village API request
+
+  villageRequestNumber++;
+
+  currentSubdistrictId = null;
+
+  currentVillagePage = 1;
+
+  villageTotalPages = 0;
+
+  villageTotalRecords = 0;
+
+  resetDropdown(villageSelect, "Select Village");
+
+  villagePaginationToolbar.hidden = true;
+
+  villagePagination.hidden = true;
+
+  villageCount.textContent = "";
+
+  villagePageNumbers.innerHTML = "";
+
+  villagePageInfo.textContent = "";
+
+  selectedLocation.hidden = true;
+
+}
+
+
+// ==========================================
+// LOAD STATES
+// ==========================================
+
+async function loadStates() {
+
+  try {
+
+    showStatus("Loading states...");
+
+    const states = await apiGet("/v1/states");
+
+    populateDropdown(
+      stateSelect,
+      states,
+      "Select State"
+    );
+
+    showStatus(
+
+      states.length
+        ? "States loaded successfully."
+        : "No states found.",
+
+      states.length ? "success" : "error"
+
+    );
+
+  } catch (error) {
+
+    console.error("State error:", error);
+
+    resetDropdown(
+      stateSelect,
+      "Unable to load states"
+    );
+
+    showStatus(error.message, "error");
+
+  }
+
+}
+
+
+// ==========================================
+// STATE CHANGE → DISTRICTS
+// ==========================================
+
+stateSelect.addEventListener("change", async function() {
+
+  const stateId = this.value;
+
+  resetDropdown(districtSelect, "Select District");
+
+  resetDropdown(
+    subdistrictSelect,
+    "Select Subdistrict"
+  );
+
+  resetVillagePagination();
+
+  if (!stateId) return;
+
+  try {
+
+    showStatus("Loading districts...");
+
+    const districts = await apiGet(
+
+      `/v1/states/${encodeURIComponent(stateId)}/districts`
+
+    );
+
+    populateDropdown(
+      districtSelect,
+      districts,
+      "Select District"
+    );
+
+    showStatus(
+
+      districts.length
+        ? "Districts loaded successfully."
+        : "No districts found.",
+
+      districts.length ? "success" : "error"
+
+    );
+
+  } catch (error) {
+
+    console.error(error);
+
+    showStatus(error.message, "error");
+
+  }
+
+});
+
+
+// ==========================================
+// DISTRICT CHANGE → SUBDISTRICTS
+// ==========================================
+
+districtSelect.addEventListener("change", async function() {
+
+  const districtId = this.value;
+
+  resetDropdown(
+    subdistrictSelect,
+    "Select Subdistrict"
+  );
+
+  resetVillagePagination();
+
+  if (!districtId) return;
+
+  try {
+
+    showStatus("Loading subdistricts...");
+
+    const subdistricts = await apiGet(
+
+      `/v1/districts/${encodeURIComponent(districtId)}/subdistricts`
+
+    );
+
+    populateDropdown(
+      subdistrictSelect,
+      subdistricts,
+      "Select Subdistrict"
+    );
+
+    showStatus(
+
+      subdistricts.length
+        ? "Subdistricts loaded successfully."
+        : "No subdistricts found.",
+
+      subdistricts.length ? "success" : "error"
+
+    );
+
+  } catch (error) {
+
+    console.error(error);
+
+    showStatus(error.message, "error");
+
+  }
+
+});
+
+
+// ==========================================
+// SUBDISTRICT CHANGE → VILLAGES
+// WITH PAGINATION
+// ==========================================
+
+subdistrictSelect.addEventListener("change", function() {
+
+  const subdistrictId = this.value;
+
+  selectedLocation.hidden = true;
+
+  if (!subdistrictId) {
+
+    resetVillagePagination();
+
+    return;
+
+  }
+
+  loadVillages(subdistrictId, 1);
+
+});
+
+
+// ==========================================
+// LOAD VILLAGES BY SUBDISTRICT
+// PAGINATED API
+// ==========================================
+
+async function loadVillages(subdistrictId, page = 1) {
+
+  if (!subdistrictId) {
+
+    resetVillagePagination();
+
+    return;
+
+  }
+
+  const requestNumber = ++villageRequestNumber;
+
+  currentSubdistrictId = String(subdistrictId);
+
+  currentVillagePage = page;
+
+  selectedLocation.hidden = true;
+
+  // Clear previous village options
+
+  resetDropdown(villageSelect, "Loading villages...");
+
+  villageCount.textContent = "";
+
+  villagePageInfo.textContent = "";
+
+  villagePageNumbers.innerHTML = "";
+
+  villagePagination.hidden = true;
+
+
+  try {
+
+    showStatus(`Loading villages... Page ${page}`);
+
+    const endpoint =
+
+      `/v1/subdistricts/${encodeURIComponent(subdistrictId)}/villages` +
+      `?page=${page}` +
+      `&limit=${currentVillageLimit}`;
+
+
+    const result = await apiGetResponse(endpoint);
+
+
+    // Ignore outdated API responses
+
+    if (requestNumber !== villageRequestNumber) return;
+
+
+    // Validate response
+
+    if (!Array.isArray(result.data)) {
+
+      throw new Error("Invalid village response");
+
+    }
+
+    if (!result.pagination) {
+
+      throw new Error(
+        "Village pagination information not found. Check the backend API."
+      );
+
+    }
+
+
+    const records = result.data;
+
+    const pagination = result.pagination;
+
+
+    // Store pagination information
+
+    currentVillagePage = pagination.currentPage;
+
+    currentVillageLimit = pagination.limit;
+
+    villageTotalPages = pagination.totalPages;
+
+    villageTotalRecords = pagination.totalRecords;
+
+
+    // Update dropdown
+
+    populateDropdown(
+      villageSelect,
+      records,
+      "Select Village"
+    );
+
+
+    // No villages found
+
+    if (villageTotalRecords === 0) {
+
+      villagePaginationToolbar.hidden = true;
+
+      villagePagination.hidden = true;
+
+      villageCount.textContent =
+        "No villages found for this sub-district.";
+
+      showStatus("No villages found.", "error");
+
+      return;
+
+    }
+
+
+    // Update page-size selection
+
+    villagesPerPage.value = String(currentVillageLimit);
+
+
+    // Calculate visible record range
+
+    const firstRecord =
+
+      ((currentVillagePage - 1) * currentVillageLimit) + 1;
+
+
+    const lastRecord = Math.min(
+
+      currentVillagePage * currentVillageLimit,
+
+      villageTotalRecords
+
+    );
+
+
+    // Show count information
+
+    villageCount.textContent =
+
+      `Showing ${firstRecord}–${lastRecord} ` +
+      `of ${villageTotalRecords} villages.`;
+
+
+    villagePaginationToolbar.hidden = false;
+
+
+    // Render navigation buttons
+
+    renderVillagePagination();
+
+
+    showStatus(
+      "Villages loaded successfully.",
+      "success"
+    );
+
+
+  } catch (error) {
+
+    if (requestNumber !== villageRequestNumber) return;
+
+    console.error("Village loading error:", error);
+
+    resetDropdown(
+      villageSelect,
+      "Unable to load villages"
+    );
+
+    villagePaginationToolbar.hidden = true;
+
+    villagePagination.hidden = true;
+
+    villageCount.textContent = "";
+
+    showStatus(error.message, "error");
+
+  }
+
+}
+
+
+// ==========================================
+// CREATE VILLAGE PAGE BUTTON
+// ==========================================
+
+function createVillagePageButton(page, active = false) {
+
+  const button = document.createElement("button");
+
+  button.type = "button";
+
+  button.textContent = page;
+
+  if (active) {
+
+    button.classList.add("active");
+
+    button.setAttribute("aria-current", "page");
+
+  }
+
+  button.addEventListener("click", () => {
+
+    if (
+      page !== currentVillagePage &&
+      currentSubdistrictId
+    ) {
+
+      loadVillages(currentSubdistrictId, page);
+
+    }
+
+  });
+
+  villagePageNumbers.appendChild(button);
+
+}
+
+
+// ==========================================
+// VILLAGE PAGINATION ELLIPSIS
+// ==========================================
+
+function createVillageEllipsis() {
+
+  const span = document.createElement("span");
+
+  span.className = "page-ellipsis";
+
+  span.textContent = "...";
+
+  villagePageNumbers.appendChild(span);
+
+}
+
+
+// ==========================================
+// RENDER VILLAGE PAGINATION
+// ==========================================
+
+function renderVillagePagination() {
+
+  villagePageNumbers.innerHTML = "";
+
+  // Only one page
+
+  if (villageTotalPages <= 1) {
+
+    villagePagination.hidden = true;
+
+    villagePageInfo.textContent = "";
+
+    return;
+
+  }
+
+  villagePagination.hidden = false;
+
+
+  // Previous and Next buttons
+
+  villagePreviousPage.disabled =
+    currentVillagePage <= 1;
+
+  villageNextPage.disabled =
+    currentVillagePage >= villageTotalPages;
+
+
+  // Maximum five nearby page numbers
+
+  let startPage = Math.max(
+    1,
+    currentVillagePage - 2
+  );
+
+  let endPage = Math.min(
+    villageTotalPages,
+    startPage + 4
+  );
+
+  startPage = Math.max(
+    1,
+    endPage - 4
+  );
+
+
+  // First page
+
+  if (startPage > 1) {
+
+    createVillagePageButton(
+      1,
+      currentVillagePage === 1
+    );
+
+    if (startPage > 2) {
+
+      createVillageEllipsis();
+
+    }
+
+  }
+
+
+  // Nearby page numbers
+
+  for (
+    let page = startPage;
+    page <= endPage;
+    page++
+  ) {
+
+    createVillagePageButton(
+      page,
+      page === currentVillagePage
+    );
+
+  }
+
+
+  // Last page
+
+  if (endPage < villageTotalPages) {
+
+    if (endPage < villageTotalPages - 1) {
+
+      createVillageEllipsis();
+
+    }
+
+    createVillagePageButton(
+      villageTotalPages,
+      currentVillagePage === villageTotalPages
+    );
+
+  }
+
+
+  villagePageInfo.textContent =
+
+    `Page ${currentVillagePage} of ${villageTotalPages}`;
+
+}
+
+
+// ==========================================
+// VILLAGE PREVIOUS PAGE
+// ==========================================
+
+villagePreviousPage.addEventListener("click", function() {
+
+  if (
+    currentVillagePage > 1 &&
+    currentSubdistrictId
+  ) {
+
+    loadVillages(
+      currentSubdistrictId,
+      currentVillagePage - 1
+    );
+
+  }
+
+});
+
+
+// ==========================================
+// VILLAGE NEXT PAGE
+// ==========================================
+
+villageNextPage.addEventListener("click", function() {
+
+  if (
+    currentVillagePage < villageTotalPages &&
+    currentSubdistrictId
+  ) {
+
+    loadVillages(
+      currentSubdistrictId,
+      currentVillagePage + 1
+    );
+
+  }
+
+});
+
+
+// ==========================================
+// CHANGE VILLAGE RECORDS PER PAGE
+// ==========================================
+
+villagesPerPage.addEventListener("change", function() {
+
+  const newLimit = Number(this.value);
+
+  if (
+    !Number.isSafeInteger(newLimit) ||
+    newLimit < 1 ||
+    !currentSubdistrictId
+  ) {
+
+    return;
+
+  }
+
+  currentVillageLimit = Math.min(newLimit, 100);
+
+  // Start from page one
+
+  loadVillages(currentSubdistrictId, 1);
+
+});
+
+
+// ==========================================
+// VILLAGE CHANGE → DISPLAY DETAILS
+// ==========================================
+
+villageSelect.addEventListener("change", function() {
+
+  if (!this.value) {
+
+    selectedLocation.hidden = true;
+
+    return;
+
+  }
+
+  const state = stateSelect.selectedOptions[0];
+
+  const district = districtSelect.selectedOptions[0];
+
+  const subdistrict = subdistrictSelect.selectedOptions[0];
+
+  const village = villageSelect.selectedOptions[0];
+
+
+  document.getElementById("selectedState").textContent =
+    state.textContent;
+
+  document.getElementById("selectedDistrict").textContent =
+    district.textContent;
+
+  document.getElementById("selectedSubdistrict").textContent =
+    subdistrict.textContent;
+
+  document.getElementById("selectedVillage").textContent =
+    village.textContent;
+
+
+  const code = village.dataset.code || "";
+
+  document.getElementById("selectedVillageCode").textContent =
+    code;
+
+  document.getElementById("villageCodeRow").hidden =
+    !code;
+
+
+  selectedLocation.hidden = false;
+
+  showStatus(
+    "Location selected successfully.",
+    "success"
+  );
+
+});
+
+
+// ==========================================
+// LOAD COMPLETE VILLAGE DETAILS
+// SEARCH RESULT DETAILS
+// ==========================================
+
+async function loadVillageDetails(villageId) {
+
+  const requestNumber = ++detailRequestNumber;
+
+  searchDetails.hidden = false;
+
+  searchDetailContent.textContent =
+    "Loading village details...";
+
+  try {
+
+    const details = await apiGet(
+
+      `/v1/villages/${encodeURIComponent(villageId)}/details`
+
+    );
+
+
+    // Ignore older requests
+
+    if (requestNumber !== detailRequestNumber) return;
+
+
+    if (!details || !details.village) {
+
+      throw new Error("Village information not found");
+
+    }
+
+
+    searchDetailContent.innerHTML = "";
+
+    const card = document.createElement("div");
+
+    card.className = "details-card";
+
+    const heading = document.createElement("h3");
+
+    heading.textContent = details.village.name;
+
+    card.appendChild(heading);
+
+
+    const rows = [
+
+      ["Village Name", details.village.name],
+      ["Village Code", details.village.code],
+
+      ["Subdistrict", details.subdistrict?.name],
+      ["Subdistrict Code", details.subdistrict?.code],
+
+      ["District", details.district?.name],
+      ["District Code", details.district?.code],
+
+      ["State", details.state?.name],
+      ["State Code", details.state?.code]
+
+    ];
+
+
+    rows.forEach(([label, value]) => {
+
+      if (value === undefined || value === null) return;
+
+      const row = document.createElement("div");
+
+      row.className = "detail-row";
+
+      const strong = document.createElement("strong");
+
+      strong.className = "detail-label";
+
+      strong.textContent = label + ":";
+
+      const span = document.createElement("span");
+
+      span.textContent = value;
+
+      row.appendChild(strong);
+
+      row.appendChild(span);
+
+      card.appendChild(row);
+
+    });
+
+
+    searchDetailContent.appendChild(card);
+
+    searchDetails.scrollIntoView({
+
+      behavior: "smooth",
+
+      block: "nearest"
+
+    });
+
+  } catch (error) {
+
+    if (requestNumber !== detailRequestNumber) return;
+
+    console.error("Village detail error:", error);
+
+    searchDetailContent.textContent = error.message;
+
+  }
+
+}
+
+
+// ==========================================
+// SEARCH PAGINATION BUTTON
+// ==========================================
+
+function createPageButton(page, active = false) {
+
+  const button = document.createElement("button");
+
+  button.type = "button";
+
+  button.textContent = page;
+
+  if (active) {
+
+    button.classList.add("active");
+
+    button.setAttribute("aria-current", "page");
+
+  }
+
+  button.addEventListener("click", () => {
+
+    if (page !== currentSearchPage) {
+
+      performVillageSearch(page);
+
+    }
+
+  });
+
+  pageNumbers.appendChild(button);
+
+}
+
+
+// ==========================================
+// SEARCH PAGINATION ELLIPSIS
+// ==========================================
+
+function createEllipsis() {
+
+  const span = document.createElement("span");
+
+  span.className = "page-ellipsis";
+
+  span.textContent = "...";
+
+  pageNumbers.appendChild(span);
+
+}
+
+
+// ==========================================
+// RENDER SEARCH PAGINATION
+// ==========================================
+
+function renderPagination() {
+
+  pageNumbers.innerHTML = "";
+
+  if (totalPages <= 1) {
+
+    searchPagination.hidden = true;
+
+    pageInfo.textContent = "";
+
+    return;
+
+  }
+
+  searchPagination.hidden = false;
+
+  previousPage.disabled =
+    currentSearchPage <= 1;
+
+  nextPage.disabled =
+    currentSearchPage >= totalPages;
+
+
+  let startPage = Math.max(
+    1,
+    currentSearchPage - 2
+  );
+
+  let endPage = Math.min(
+    totalPages,
+    startPage + 4
+  );
+
+  startPage = Math.max(
+    1,
+    endPage - 4
+  );
+
+
+  if (startPage > 1) {
+
+    createPageButton(
+      1,
+      currentSearchPage === 1
+    );
+
+    if (startPage > 2) {
+
+      createEllipsis();
+
+    }
+
+  }
+
+
+  for (
+    let page = startPage;
+    page <= endPage;
+    page++
+  ) {
+
+    createPageButton(
+      page,
+      page === currentSearchPage
+    );
+
+  }
+
+
+  if (endPage < totalPages) {
+
+    if (endPage < totalPages - 1) {
+
+      createEllipsis();
+
+    }
+
+    createPageButton(
+      totalPages,
+      currentSearchPage === totalPages
+    );
+
+  }
+
+
+  pageInfo.textContent =
+    `Page ${currentSearchPage} of ${totalPages}`;
+
+}
+
+
+// ==========================================
+// RENDER SEARCH RESULTS
+// ==========================================
+
+function renderSearchResults(villages) {
+
+  searchResults.innerHTML = "";
+
+  villages.forEach(village => {
+
+    const li = document.createElement("li");
+
+    li.className = "result-item";
+
+    li.setAttribute("role", "button");
+
+    li.setAttribute("tabindex", "0");
+
+
+    const name = document.createElement("span");
+
+    name.className = "result-name";
+
+    name.textContent = village.name;
+
+    li.appendChild(name);
+
+
+    if (
+      village.code !== undefined &&
+      village.code !== null
+    ) {
+
+      const code = document.createElement("span");
+
+      code.className = "result-code";
+
+      code.textContent =
+        `Village Code: ${village.code}`;
+
+      li.appendChild(code);
+
+    }
+
+
+    // CLICK SEARCH RESULT
+
+    li.addEventListener("click", function() {
+
+      loadVillageDetails(village.id);
+
+    });
+
+
+    // KEYBOARD SUPPORT
+
+    li.addEventListener("keydown", function(event) {
+
+      if (
+        event.key === "Enter" ||
+        event.key === " "
+      ) {
+
+        event.preventDefault();
+
+        loadVillageDetails(village.id);
+
+      }
+
+    });
+
+
+    searchResults.appendChild(li);
+
+  });
+
+}
+
+
+// ==========================================
+// VILLAGE SEARCH WITH PAGINATION
+// ==========================================
+
+async function performVillageSearch(page = 1) {
+
+  const requestNumber = ++searchRequestNumber;
+
+  currentSearchPage = page;
+
+
+  // Hide previous details
+
+  searchDetails.hidden = true;
+
+  searchDetailContent.innerHTML = "";
+
+
+  searchStatus.textContent = "Searching villages...";
+
+  searchStatus.className = "status";
+
+  searchResults.innerHTML = "";
+
+  searchCount.textContent = "";
+
+  pageInfo.textContent = "";
+
+  searchPagination.hidden = true;
+
+  pageNumbers.innerHTML = "";
+
+
+  try {
+
+    const endpoint =
+
+      `/v1/villages/search` +
+      `?q=${encodeURIComponent(currentSearchQuery)}` +
+      `&page=${currentSearchPage}` +
+      `&limit=${currentSearchLimit}`;
+
+
+    const response = await fetch(
+
+      `${API}${endpoint}`,
+
+      {
+        method: "GET",
+        headers: HEADERS
+      }
+
+    );
+
+
+    const result = await response.json();
+
+
+    // Ignore outdated requests
+
+    if (requestNumber !== searchRequestNumber) return;
+
+
+    if (!response.ok || result.success === false) {
+
+      throw new Error(
+        result.message || `HTTP Error ${response.status}`
+      );
+
+    }
+
+
+    if (!Array.isArray(result.data)) {
+
+      throw new Error("Invalid search response format");
+
+    }
+
+
+    if (!result.pagination) {
+
+      throw new Error(
+        "Search pagination information not found. Check backend."
+      );
+
+    }
+
+
+    const pagination = result.pagination;
+
+    currentSearchPage = pagination.currentPage;
+
+    currentSearchLimit = pagination.limit;
+
+    totalPages = pagination.totalPages;
+
+    totalRecords = pagination.totalRecords;
+
+
+    if (totalRecords === 0 || result.data.length === 0) {
+
+      searchStatus.textContent =
+        "No matching villages found.";
+
+      searchStatus.className = "status";
+
+      searchToolbar.hidden = true;
+
+      searchCount.textContent =
+        "0 matching results found.";
+
+      return;
+
+    }
+
+
+    renderSearchResults(result.data);
+
+
+    searchStatus.textContent =
+      "Search completed successfully.";
+
+    searchStatus.className = "status success";
+
+
+    const firstRecord =
+
+      ((currentSearchPage - 1) * currentSearchLimit) + 1;
+
+
+    const lastRecord = Math.min(
+
+      currentSearchPage * currentSearchLimit,
+
+      totalRecords
+
+    );
+
+
+    searchCount.textContent =
+
+      `Showing ${firstRecord}–${lastRecord} ` +
+      `of ${totalRecords} matching villages.`;
+
+
+    searchToolbar.hidden = false;
+
+    resultsPerPage.value =
+      String(currentSearchLimit);
+
+
+    renderPagination();
+
+
+  } catch (error) {
+
+    if (requestNumber !== searchRequestNumber) return;
+
+    console.error("Village search error:", error);
+
+    searchStatus.textContent = error.message;
+
+    searchStatus.className = "status error";
+
+    searchPagination.hidden = true;
+
+  }
+
+}
+
+
+// ==========================================
+// SEARCH INPUT EVENT
+// ==========================================
+
+searchInput.addEventListener("input", function() {
+
+  clearTimeout(searchTimer);
+
+  currentSearchQuery = this.value.trim();
+
+  currentSearchPage = 1;
+
+  totalPages = 0;
+
+  totalRecords = 0;
+
+
+  // Invalidate older requests
+
+  searchRequestNumber++;
+
+  detailRequestNumber++;
+
+
+  // Clear previous results
+
+  searchResults.innerHTML = "";
+
+  searchCount.textContent = "";
+
+  searchStatus.textContent = "";
+
+  searchStatus.className = "status";
+
+
+  // Hide old pagination and details
+
+  searchPagination.hidden = true;
+
+  searchToolbar.hidden = true;
+
+  searchDetails.hidden = true;
+
+  searchDetailContent.innerHTML = "";
+
+  pageInfo.textContent = "";
+
+
+  if (currentSearchQuery.length < 2) {
+
+    if (currentSearchQuery.length === 1) {
+
+      searchStatus.textContent =
+        "Please enter at least 2 characters.";
+
+    }
+
+    return;
+
+  }
+
+
+  // Debounce search
+
+  searchTimer = setTimeout(() => {
+
+    performVillageSearch(1);
+
+  }, 300);
+
+});
+
+
+// ==========================================
+// SEARCH PREVIOUS PAGE
+// ==========================================
+
+previousPage.addEventListener("click", function() {
+
+  if (currentSearchPage > 1) {
+
+    performVillageSearch(
+      currentSearchPage - 1
+    );
+
+  }
+
+});
+
+
+// ==========================================
+// SEARCH NEXT PAGE
+// ==========================================
+
+nextPage.addEventListener("click", function() {
+
+  if (currentSearchPage < totalPages) {
+
+    performVillageSearch(
+      currentSearchPage + 1
+    );
+
+  }
+
+});
+
+
+// ==========================================
+// SEARCH RESULTS PER PAGE
+// ==========================================
+
+resultsPerPage.addEventListener("change", function() {
+
+  const newLimit = Number(this.value);
+
+  if (
+    !Number.isSafeInteger(newLimit) ||
+    newLimit < 1
+  ) {
+
+    return;
+
+  }
+
+  currentSearchLimit = newLimit;
+
+  currentSearchPage = 1;
+
+  performVillageSearch(1);
+
+});
+
+
+// ==========================================
+// INITIALIZE APPLICATION
+// ==========================================
+
+resetDropdown(
+  districtSelect,
+  "Select District"
+);
+
+resetDropdown(
+  subdistrictSelect,
+  "Select Subdistrict"
+);
+
+resetVillagePagination();
+
+
+// Load states automatically
+
+loadStates();
+
+</script>
+
+</body>
+</html>

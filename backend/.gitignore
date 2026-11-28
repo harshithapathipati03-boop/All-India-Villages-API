@@ -1,0 +1,21 @@
+
+# Dependencies
+node_modules/
+
+# Environment variables
+.env
+.env.*
+
+# Allow example environment configuration
+!.env.example
+
+# Prisma generated files
+/generated/prisma/
+
+# Ignore database files
+/dev.db
+/prisma/dev.db
+
+# Logs
+*.log
+npm-debug.log*
